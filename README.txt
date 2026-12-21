@@ -40,3 +40,16 @@ Environment variables:
 Admin sessions and chatbot enabled state are stored in server memory. Sessions
 last 8 hours and are cleared on restart; chatbot state resets to the
 CHATBOT_ENABLED environment setting. This is a single-instance, in-memory setup.
+
+
+## Website images and chatbot
+
+Keep the existing `assets/` directory at the project root. For example,
+`/assets/softcore-logo.png` must exist as `assets/softcore-logo.png`.
+Do not rename or move image files when merging this bundle.
+
+If the chatbot keeps giving generic replies, the server is using its local
+fallback responder. Add a valid `GEMINI_API_KEY` in Render > Environment and
+redeploy/restart the service to enable Gemini responses. Without that key,
+the fallback now recognizes common service, automation and coffee-shop-system
+questions, but it is not a full generative AI model.

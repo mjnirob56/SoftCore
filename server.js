@@ -58,6 +58,16 @@ app.use(helmet({
 app.use(compression());
 app.use(express.json({ limit: '30kb' }));
 app.use(express.urlencoded({ extended: false, limit: '30kb' }));
+app.use((req, res, next) => {
+  const blocked = new Set([
+    '/server.js', '/package.json', '/package-lock.json',
+    '/.env', '/.env.example', '/README.txt'
+  ]);
+  if (blocked.has(req.path) || req.path.startsWith('/.git')) {
+    return res.sendStatus(404);
+  }
+  next();
+});
 app.use(express.static(__dirname, { maxAge: '1h', index: false }));
 
 async function initDb() {
@@ -113,7 +123,24 @@ function requireAdmin(req, res, next) {
 const CHAT_SYSTEM = `You are SoftCore AI, the bilingual (Bangla and English) visitor assistant for SoftCore Limited, an independent Bangladesh-based digital studio. Help visitors understand services (game development, Android apps, websites, custom software), discuss project requirements, guide them through the portfolio and GlowStrike (https://glowstrike.onrender.com/), and collect project inquiry details. Reply in the language the visitor uses; understand Banglish too. Be friendly, concise, and honest. Never invent prices, delivery promises, clients, capabilities, or company facts. For a quote, ask about scope, features, platform, budget and timeline, then direct them to the project inquiry form at /#order or limited.softcore@gmail.com. Do not request passwords, payment card details, or sensitive personal data. You cannot actually submit an order from chat; explain that the visitor must use the project inquiry form.`;
 
 function localAssistantReply(message) {
-  const m = String(message).toLowerCase();
+  const m = String(message).toLowerCase().trim();
+
+  // Common questions should receive useful answers even without a Gemini key.
+  if (/what\s+(do|does)\s+(you|softcore)\s+do|what are your services|আপনারা কী করেন|তোমরা কী কাজ করো/.test(m)) {
+    return 'SoftCore Limited works on game development, Android apps, websites and custom software. We can also discuss business automation based on your workflow. আপনি কী ধরনের solution খুঁজছেন?';
+  }
+
+  if (/coffee\s*shop|কফি\s*শপ/.test(m) && /automat|system|app|software|manage|order|inventory|অটোমেশন|সিস্টেম|অ্যাপ/.test(m)) {
+    return 'A coffee shop system could help manage digital orders, menu updates, inventory, sales reports, customer loyalty and order notifications. To suggest the right setup, tell me: do you need a website, an Android app, a POS/inventory system, or a combination? You can also send the requirements through /#order.';
+  }
+
+  if (/automat|automation|অটোমেশন/.test(m)) {
+    return 'SoftCore can discuss custom business-automation solutions. Examples include order management, customer records, inventory tracking, notifications and reporting. Which part of your business would you like to automate?';
+  }
+
+  if (/what\s+can\s+you\s+help|help\s+with|কীভাবে\s+সাহায্য/.test(m)) {
+    return 'I can explain SoftCore services, discuss GlowStrike, and help outline a game, Android app, website or custom-software project. Tell me what you are planning and I will help you shape the requirements.';
+  }
 
   if (/glowstrike/.test(m)) {
     return 'GlowStrike is a SoftCore portfolio game. You can explore it here: https://glowstrike.onrender.com/ . বাংলায়: GlowStrike আমাদের portfolio-র একটি game।';
@@ -131,7 +158,7 @@ function localAssistantReply(message) {
     return 'SoftCore works on game development, Android applications, websites and custom software. কোন ধরনের project করতে চান?';
   }
 
-  return 'Thanks for contacting SoftCore! I can help with our services, GlowStrike portfolio and project planning. আপনার project-এর কথা বলুন, অথবা /#order ফর্মে বিস্তারিত পাঠান। (বাংলা বা English—দুই ভাষাতেই লিখতে পারেন।)';
+  return 'Thanks for contacting SoftCore. We work on games, Android apps, websites and custom software. Tell me what you want to build, who will use it, and the main features you need. I can help outline the project before you submit it through /#order. (বাংলা বা English—দুই ভাষাতেই লিখতে পারেন।)';
 }
 
 app.get('/api/chat/status', (req, res) => {
