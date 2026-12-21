@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: softcore-studio
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: PGSSL
+        value: "true"
+      - key: SITE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CHATBOT_ENABLED
+        value: "true"
