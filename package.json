@@ -2,17 +2,21 @@
   "name": "softcore-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Official website and project inquiry portal for SoftCore Limited",
+  "description": "SoftCore Studio website and private admin backend",
   "main": "server.js",
-  "scripts": {"start": "node server.js"},
-  "engines": {"node": ">=20"},
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "compression": "^1.7.4",
-    "dotenv": "^16.4.5",
+    "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
-    "helmet": "^8.0.0",
+    "helmet": "^8.1.0",
     "pg": "^8.13.1"
   }
 }
